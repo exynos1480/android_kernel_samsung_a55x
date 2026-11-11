@@ -1,0 +1,51 @@
+name: Kernel for a55x
+
+on:
+  push:
+    branches:
+      - 'A556BXXUEDZE4'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  build:
+    runs-on: ubuntu-
+
+    steps:
+      - name: Free disk space
+        uses: rokibhasansagar/slimhub_actions@main
+
+      # Checkout build scripts
+      - name: Checkout build scripts
+        uses: actions/checkout@v4
+        with:
+          repository: fiqys/build-kernel
+          fetch-depth: 1
+
+      # Checkout kernel
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+        with:
+          path: out/kernel
+          submodules: recursive
+          fetch-depth: 1
+
+      # Install dependencies
+      - name: Install build dependencies
+        run: |
+          sudo apt install -y \
+            build-essential bc bison flex libssl-dev libelf-dev \
+            device-tree-compiler kmod lz4 cpio python3 rsync \
+            git gh curl ca-certificates dwarves
+
+      # Build kernel
+      - name: Build kernel
+        working-directory: build-kernel
+        run: |
+          source env.sh
+          scripts/build.sh -k -u a55x
