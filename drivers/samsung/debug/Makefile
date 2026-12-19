@@ -2,6 +2,8 @@
 
 ccflags-y := -Wformat
 
+CFLAGS_REMOVE_sec_debug_test.o += -mgeneral-regs-only
+
 # Samsung Debugging Features
 obj-$(CONFIG_SEC_DEBUG_BASE)		+= sec_debug.o
 sec_debug-y				+= sec_debug_base.o
